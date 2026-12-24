@@ -215,14 +215,14 @@ bootloader kernel cmdline:
 
 | `crypto.policy` | System crypto-policy | FIPS kernel mode | Ed25519 / X25519 / ChaCha20 |
 |---|---|---|---|
-| `STIG`   | `FIPS:STIG` (AL8/AL9), `FIPS` (AL10) | `fips=1` | blocked at kernel layer |
+| `STIG`   | `FIPS:STIG` (AL9), `FIPS` (AL8/AL10) | `fips=1` | blocked at kernel layer |
 | `MODERN` | `DEFAULT` | off       | allowed |
 | `FUTURE` | `FUTURE`  | off       | allowed (and SHA-1 banned everywhere) |
 
 The per-distro STIG target is **owned by upstream SSG, not by ks-gen** — it is
 whatever that distro's stig profile refines `var_system_crypto_policy` to, and
 it moves. AlmaLinux 8 was plain `FIPS` until SSG 0.1.81 switched it to
-`FIPS:STIG` (#90). `ks-gen rules` and `exceptions.md` report the live value for
+`FIPS:STIG` (#90), and SSG 0.1.83 switched it back (#150). `ks-gen rules` and `exceptions.md` report the live value for
 your build; treat the table above as illustrative rather than authoritative.
 
 **Hard constraint:** `overrides.fips_mode` is derived, not chosen.
@@ -1142,7 +1142,7 @@ exact XCCDF IDs.
 | `admin_user_and_keys` | Creates the wheel admin in `%post`, drops `authorized_keys`, writes `/etc/sudoers.d/00-ks-gen-admin`. **Runs first**, after only `skel_init_files` (which can't fail the install). |
 | `ssh_keep_open` | If `ssh.port != 22`: `semanage port -a -t ssh_port_t -p tcp <port>`. Always (when enabled): `firewall-offline-cmd --add-port=<port>/tcp`. **Runs before firewalld is enabled.** |
 | `faillock_safety` | Tailors `unlock_time` and `deny` variables; when `even_deny_root=false`, disables the matching XCCDF rule; re-asserts `/etc/security/faillock.conf` in `%post`. |
-| `crypto_policy` | `update-crypto-policies --set {FIPS[:STIG]\|DEFAULT\|FUTURE}` — the STIG target is per-distro and read from the profile, not hardcoded (AL8/AL9 currently `FIPS:STIG`, AL10 plain `FIPS`; upstream moves these — #90). When not STIG: tailoring retunes `var_system_crypto_policy` to the chosen policy and disables the FIPS-only rules that host can never pass — the exact set differs per distro, so read `exceptions.md` or run `ks-gen rules` for the live list. `%post` runs `ssh-keygen -A` to generate Ed25519 host keys (which `sshd-keygen` won't make in FIPS mode). Under STIG, `%post` also writes `/etc/system-fips` and `/etc/dracut.conf.d/40-fips.conf`, runs `dracut -f --regenerate-all`, and asserts `fips=1 boot=UUID=…` on every installed kernel entry, so the host boots in FIPS mode and the FIPS-only rules pass instead of failing forever (#84). It does this natively rather than by calling `fips-mode-setup`, which AlmaLinux 10 does not ship. |
+| `crypto_policy` | `update-crypto-policies --set {FIPS[:STIG]\|DEFAULT\|FUTURE}` — the STIG target is per-distro and read from the profile, not hardcoded (AL9 currently `FIPS:STIG`, AL8/AL10 plain `FIPS`; upstream moves these — #90). When not STIG: tailoring retunes `var_system_crypto_policy` to the chosen policy and disables the FIPS-only rules that host can never pass — the exact set differs per distro, so read `exceptions.md` or run `ks-gen rules` for the live list. `%post` runs `ssh-keygen -A` to generate Ed25519 host keys (which `sshd-keygen` won't make in FIPS mode). Under STIG, `%post` also writes `/etc/system-fips` and `/etc/dracut.conf.d/40-fips.conf`, runs `dracut -f --regenerate-all`, and asserts `fips=1 boot=UUID=…` on every installed kernel entry, so the host boots in FIPS mode and the FIPS-only rules pass instead of failing forever (#84). It does this natively rather than by calling `fips-mode-setup`, which AlmaLinux 10 does not ship. |
 | `ssh_config_apply` | Writes `/etc/ssh/sshd_config.d/00-ks-gen.conf` with `Port`, `PermitRootLogin`, `PasswordAuthentication`, `ClientAlive*`, `MaxAuthTries`, `UsePAM`; runs `sshd -t` to validate. Hard depends on `admin_user_and_keys` and `ssh_keep_open`. |
 
 ### DoD-content neutralization
@@ -1583,13 +1583,13 @@ existed.
 A match prints nothing. A difference prints:
 
 ````
-SSG content drift: this alma8 host runs scap-security-guide 0.1.74-1.el8.alma.1; ks-gen expects 0.1.82-1.el8_10.alma.1 (host is older).
+SSG content drift: this alma8 host runs scap-security-guide 0.1.74-1.el8.alma.1; ks-gen expects 0.1.83-1.el8_10.alma.1 (host is older).
   Older is the dangerous direction: ks-gen may be disabling rules this version still selects, or naming rules it does not ship.
   Reported only — this does not affect the exit code.
 ````
 
-**What counts as a match.** The upstream release (`0.1.82`), not the whole
-downstream string: `0.1.82-2.el8_10.alma.2` is a rebuild of the same rule
+**What counts as a match.** The upstream release (`0.1.83`), not the whole
+downstream string: `0.1.83-2.el8_10.alma.2` is a rebuild of the same rule
 content and is not worth reporting. Older content is called out more
 strongly than newer — ks-gen may be disabling rules an older datastream
 still selects, which is how #90 broke every AlmaLinux 8 STIG install.

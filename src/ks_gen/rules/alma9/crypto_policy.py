@@ -51,10 +51,11 @@ _FIPS_ONLY_COMMON = [
 # composes its own list from _FIPS_ONLY_COMMON instead of extending this.
 #
 # fips_custom_stig_sub_policy is deliberately NOT here despite being
-# stig-selected on both and remediating to FIPS:STIG: it checks the STIG.pmod
-# its own remediation writes, so it passes under any policy, and the non-STIG
-# branch below re-applies DEFAULT/FUTURE afterwards. Disabling it would be
-# inert. See _PASSES_ANYWAY in tests/test_fips_dependent_rules.py.
+# stig-selected on AL9 (and on AL8 in SSG 0.1.81-0.1.82) and remediating to
+# FIPS:STIG: it checks the STIG.pmod its own remediation writes, so it passes
+# under any policy, and the non-STIG branch below re-applies DEFAULT/FUTURE
+# afterwards. Disabling it would be inert. See
+# _PASSES_ANYWAY in tests/test_fips_dependent_rules.py.
 _TAILORED_WHEN_NOT_STIG = [
     *_FIPS_ONLY_COMMON,
     f"{_PREFIX}enable_dracut_fips_module",
