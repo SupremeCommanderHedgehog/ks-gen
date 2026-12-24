@@ -41,13 +41,6 @@ _PASSES_ANYWAY: dict[str, dict[str, str]] = {
             "variable-driven: var_system_crypto_policy is retuned to the chosen "
             "policy, so the rule evaluates and passes rather than being suppressed (#61)"
         ),
-        "fips_custom_stig_sub_policy": (
-            "newly stig-selected on AL8 in ssg 0.1.81 (#90). Checks the contents of "
-            "/etc/crypto-policies/policies/modules/STIG.pmod, which its own remediation "
-            "writes, so it passes under any policy. The remediation also sets FIPS:STIG, "
-            "which the crypto_policy %post block re-points at the chosen policy "
-            "immediately afterwards"
-        ),
     },
     "alma9": {
         "crypto_policy_not_overridden": (

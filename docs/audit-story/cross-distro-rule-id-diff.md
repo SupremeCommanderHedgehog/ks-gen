@@ -3,7 +3,7 @@
 ## Totals per distro
 
 - `alma10`: 1073 rules
-- `alma8`: 1701 rules
+- `alma8`: 1702 rules
 - `alma9`: 1540 rules
 
 ## In all 3 distros
@@ -54,11 +54,12 @@
 - `xccdf_org.ssgproject.content_rule_socket_pcscd_enabled`
 - `xccdf_org.ssgproject.content_rule_system_booted_in_fips_mode`
 
-### `alma8` only (190 rules)
+### `alma8` only (191 rules)
 
 - `xccdf_org.ssgproject.content_rule_accounts_user_interactive_home_directory_on_separate_partition`
 - `xccdf_org.ssgproject.content_rule_accounts_users_netrc_file_permissions`
 - `xccdf_org.ssgproject.content_rule_audit_rules_immutable_login_uids`
+- `xccdf_org.ssgproject.content_rule_audit_rules_privileged_commands_useradd`
 - `xccdf_org.ssgproject.content_rule_avahi_check_ttl`
 - `xccdf_org.ssgproject.content_rule_avahi_ip_only`
 - `xccdf_org.ssgproject.content_rule_avahi_prevent_port_sharing`

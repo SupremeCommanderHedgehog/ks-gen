@@ -3,7 +3,7 @@
 The per-distro rule-ID lists under this directory were extracted from these
 specific downstream `scap-security-guide` package versions.
 **These were the versions the AlmaLinux AppStream repos shipped as of
-2026-10-19** — i.e., what `oscap` saw at install time on that date.
+2026-12-24** — i.e., what `oscap` saw at install time on that date.
 
 > **These lists are a snapshot**, so treat the date above as the age of
 > everything in this directory. Drift from them used to go unnoticed
@@ -18,9 +18,9 @@ specific downstream `scap-security-guide` package versions.
 
 | Distro | distro key | Package | Version | Source URL |
 |---|---|---|---|---|
-| AlmaLinux 8.10 | `alma8` | `scap-security-guide` | `0.1.82-1.el8_10.alma.1` | https://repo.almalinux.org/almalinux/8/AppStream/x86_64/os/Packages/scap-security-guide-0.1.82-1.el8_10.alma.1.noarch.rpm |
-| AlmaLinux 9 (latest) | `alma9` | `scap-security-guide` | `0.1.82-2.el9_8.alma.1` | https://repo.almalinux.org/almalinux/9/AppStream/x86_64/os/Packages/scap-security-guide-0.1.82-2.el9_8.alma.1.noarch.rpm |
-| AlmaLinux 10 (latest) | `alma10` | `scap-security-guide` | `0.1.82-2.el10_2.alma.1` | https://repo.almalinux.org/almalinux/10/AppStream/x86_64/os/Packages/scap-security-guide-0.1.82-2.el10_2.alma.1.noarch.rpm |
+| AlmaLinux 8.10 | `alma8` | `scap-security-guide` | `0.1.83-1.el8_10.alma.1` | https://repo.almalinux.org/almalinux/8/AppStream/x86_64/os/Packages/scap-security-guide-0.1.83-1.el8_10.alma.1.noarch.rpm |
+| AlmaLinux 9 (latest) | `alma9` | `scap-security-guide` | `0.1.82-2.el9_8.alma.5` | https://repo.almalinux.org/almalinux/9/AppStream/x86_64/os/Packages/scap-security-guide-0.1.82-2.el9_8.alma.5.noarch.rpm |
+| AlmaLinux 10 (latest) | `alma10` | `scap-security-guide` | `0.1.82-2.el10_2.alma.4` | https://repo.almalinux.org/almalinux/10/AppStream/x86_64/os/Packages/scap-security-guide-0.1.82-2.el10_2.alma.4.noarch.rpm |
 
 > **AlmaLinux install media is far behind these.** The versions above are what
 > the *repos* ship. The AlmaLinux 8.10 DVD carries `scap-security-guide`
@@ -39,8 +39,16 @@ select and that cannot pass off FIPS is a live regression (#67, #81).
 | Distro | Floor | Where it came from |
 |---|---|---|
 | `alma8` | `0.1.72-2.el8_9.alma.1` | the AlmaLinux 8.10 DVD's AppStream payload |
+| `alma8` | `0.1.82-1.el8_10.alma.1` | the AppStream repo until 0.1.83 replaced it (see below) |
 | `alma9` | `0.1.76-1.el9_5.alma.1` | vault.almalinux.org 9.5 GA snapshot |
 | `alma10` | `0.1.78-1.el10_0.alma.1` | vault.almalinux.org 10.0 GA snapshot |
+
+The AL8 `0.1.82` entry is not install media: it is content the repos shipped
+between the 8.10 DVD's 0.1.72 and today's 0.1.83. A host or mirror not yet
+updated still runs it, and it alone selects `fips_crypto_subpolicy`, which a
+MODERN/FUTURE host cannot pass. Without it the guards would ask for that disable
+to be dropped (#150). Do the same for any retired release that selects a rule
+ks-gen disables and neither the media nor the current pin does.
 
 Add a floor when a new install medium is supported: extract its datastream, run
 the extractor against it, and keep only the `*-stig-selected.txt` and
@@ -95,9 +103,9 @@ deliberately over-inclusive: a candidate is a rule someone must judge, not a
 rule that must be disabled — `aide_use_fips_hashes` is on the list and passes
 fine off FIPS. See `tests/test_fips_dependent_rules.py` (#67).
 
-## Headline numbers (snapshot of 2026-10-19, SSG 0.1.82)
+## Headline numbers (snapshot of 2026-12-24; AL8 SSG 0.1.83, AL9/AL10 0.1.82)
 
-- AlmaLinux 8: **1701** rules
+- AlmaLinux 8: **1702** rules
 - AlmaLinux 9: **1540** rules
 - AlmaLinux 10: **1073** rules (added 2026-08-11 for #58; the EL10 content is
   younger than EL9's, and its `stig` profile selects **473** of them)
@@ -137,12 +145,21 @@ Four mechanical guards run off these lists:
   three Values on every distro, but no selected rule read any of them on
   alma10, nor `var_auditd_max_log_file_action` on alma8.
 
-## stig-selected counts (snapshot of 2026-10-19, SSG 0.1.82)
+## stig-selected counts (snapshot of 2026-12-24; AL8 SSG 0.1.83, AL9/AL10 0.1.82)
 
-- AlmaLinux 8: **397** of 1701 — 392 under 0.1.81, 411 under 0.1.74; the
-  profile refines `var_system_crypto_policy` to `FIPS:STIG` since 0.1.81 (#90)
+- AlmaLinux 8: **397** of 1702 — 397 under 0.1.82, 392 under 0.1.81, 411 under
+  0.1.74; the profile refines `var_system_crypto_policy` to plain `FIPS` again
+  since 0.1.83, after `FIPS:STIG` in 0.1.81 and 0.1.82 (#90, #150)
 - AlmaLinux 9: **481** of 1540 (488 under 0.1.81)
 - AlmaLinux 10: **473** of 1073 (508 under 0.1.81)
+
+AL8's 0.1.83 (#150) also raised `var_accounts_maximum_age_login_defs` from 60 to
+180 days. It newly selects `audit_rules_privileged_commands_useradd`,
+`configure_openssl_crypto_policy` and `configure_ssh_crypto_policy`, and drops
+`fips_crypto_subpolicy`, `fips_custom_stig_sub_policy` and
+`service_rngd_enabled`. On all three distros `sshd_set_idle_timeout` stopped
+reading `var_sshd_set_keepalive`; on AL9/AL10 that came in a rebuild of 0.1.82.
+ks-gen sets none of those values, so its output did not change.
 
 0.1.82 (#112) left every crypto-policy target unchanged and moved no rule ID
 ks-gen references. It newly stig-selects `crypto_policy_not_overridden` on
